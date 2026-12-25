@@ -4,7 +4,17 @@ Review DaVinci Resolve edits locally, with an optional FreeLLMAPI vision pass. F
 
 ![CutLedger showing the fictional After hours edit with six review flags](review.png)
 
+## Try the demo in a minute
+
+1. Select **Code → Download ZIP** on GitHub and extract the folder.
+2. Open **index.html** in a browser. The demo works offline without Resolve, Python or an API key.
+3. Choose **Picture gap** to find a missing frame. Click the timecode to copy it.
+
+For your own footage, see the [desktop launcher](#desktop-launcher) and [render checks](#check-a-finished-render). This first public version ships as source. The Windows installer is still in private testing.
+
 ## Windows x64 preview
+
+[Windows build instructions](windows/README.md) are available for developers. The following describes the packaged preview.
 
 Run CutLedger Setup once. It installs for your account and adds desktop and Start menu shortcuts. Open a timeline in Resolve, launch CutLedger and click **Review active timeline**. The app checks the current timeline again at review time. Use **Refresh** after switching edits. **Scan video** takes one exported file. The built-in viewer uses the Microsoft Edge WebView2 Runtime. Reports appear inside the app. **Home** lists the latest 50 reports. **Reports folder** opens %LOCALAPPDATA%\CutLedger\Reports, which also holds timeline JSON snapshots. Reports may include clip names and notes. They remain on disk after uninstall. The AI tab requires explicit confirmation before sending frames. The default gateway URL is editable. The separate Python source launcher below still uses a browser.
 
@@ -51,7 +61,7 @@ python render_check.py "my-export.mp4" "../render-review.html"
 
 Choose the same file in the report to enable local playback. Click a start time to seek to a quarter second before a flag. Browser codec support varies. The report contains the filename and findings, without a copy of the video.
 
-## Deep review · v0.6.0
+## Deep review
 
 ### Framing and caption checks
 
