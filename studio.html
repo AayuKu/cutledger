@@ -1,0 +1,161 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src file:">
+<title>CutLedger</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101318;color:#edf3fa;font:15px 'Segoe UI',sans-serif;display:flex;height:100vh}
+aside{display:flex;flex-direction:column;width:210px;background:#151a22;border-right:1px solid #29303b;padding:24px 14px;gap:6px}
+strong{font-size:21px;padding:0 10px 25px}i,b{color:#77e5ce;font-style:normal}button,input,select{font:inherit;color:inherit;background:#232c39;border:1px solid #394352;border-radius:9px;padding:11px 15px}button{cursor:pointer;font-weight:600}button:hover{background:#303e4f}button:disabled{opacity:.56;cursor:wait}aside button{text-align:left;border:none;background:none;color:#bfcadb}aside button.on{background:#223c3e;color:#89f2de}
+small{color:#98a9bd;font-size:13px}aside small{margin:16px 12px 5px}aside span{flex:1}
+main{flex:1;min-width:0;display:flex;flex-direction:column}header{padding:13px 24px;border-bottom:1px solid #29303b;display:flex;align-items:center;gap:12px;min-height:62px}header button{padding:7px 14px}
+#note{flex:1;color:#aebed1}#note.bad{color:#ffbe91}
+section{overflow:auto;flex:1;padding:clamp(20px,4vw,62px);padding-top:32px}article{max-width:980px;margin:auto}
+h1{font-size:32px;margin:0 0 8px;letter-spacing:-1px}p{color:#afbed0;margin:5px 0 19px;line-height:1.5}h2{font-size:20px;margin:24px 0 14px}
+.hero{padding:26px;background:linear-gradient(110deg,#193337,#172431);border:1px solid #305052;border-radius:16px}.hero h2{font-size:28px;margin:9px 0;overflow-wrap:anywhere}.hero b{font-size:12px;letter-spacing:1.6px}
+.primary{background:#7ce7d1;border:none;color:#10292a}.primary:hover{background:#adf8e9}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.card{padding:20px;text-align:left;background:#1b222d;border-color:#303b49;font-size:17px}.card small{display:block;margin-top:8px;font-weight:400;line-height:1.5}
+.row{display:flex;width:100%;align-items:center;gap:12px;border:0;border-radius:0;background:none;border-bottom:1px solid #29303b;text-align:left;padding:15px 4px}.row b{width:82px;font-size:13px}.row span{flex:1;overflow-wrap:anywhere}
+iframe{flex:1;width:100%;border:none}label{display:block;color:#cad5e3;margin:12px 0}input:not([type=checkbox]),select{display:block;width:100%;margin-top:6px}input{accent-color:#7ce7d1}#ai article{max-width:690px}#ai .grid{margin:0}#ai p{font-size:14px}#ai button{margin-right:8px}summary{cursor:pointer;color:#82e1d4;padding:8px 0}[hidden]{display:none!important}
+@media(max-width:1000px){aside{width:178px;padding:18px 7px}section{padding:22px}.card{padding:14px}.hero{padding:18px}}
+#ai article{max-width:780px}#ai label{margin:8px 0}#ai input:not([type=checkbox]),#ai select{padding:9px 12px}
+#ai .account{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#connected{display:inline-block;color:#82e1d4;margin:8px 0}
+#test{font-size:13px;padding:6px 12px;float:right;margin:2px 0}
+#model{padding:3px!important;overflow:auto;background:#151c26}
+#model option{padding:6px 10px;border-radius:6px}#model option:checked{background:linear-gradient(#81ead6,#81ead6);color:#10292a}
+#ai h1{font-size:27px}#ai p{margin:4px 0 10px}#ai details{margin:0 0 6px}
+</style>
+<aside><strong><i>///</i> CutLedger</strong><button id="homeBtn" class="on">Home</button>
+<small>CHECK AN EDIT</small><button id="live">Review timeline</button><button id="scanBtn">Scan video</button><button id="aiBtn">AI review</button>
+<small>TOOLS</small><button id="demo">Demo & snapshot</button><button id="edl">EDL inspector</button>
+<span></span><button id="folder">Reports folder ↗</button><small>CutLedger　0.7.1</small></aside>
+<main><header><div id="note" role="status">Starting CutLedger…</div><button id="stop" hidden>Stop</button><button id="back" hidden>Back home</button></header>
+<section id="home"><article><h1>Review your edit</h1><p>Reports save automatically on this PC. Your timeline stays unchanged.</p>
+<div class="hero"><b>DAVINCI RESOLVE</b><h2 id="name">Looking for a timeline…</h2><p>Check for gaps, short cuts and missing media.</p>
+<button class="primary" id="review">Review active timeline →</button> <button id="refresh">Refresh</button></div>
+<div class="grid"><button class="card" id="video">Scan a video <i>→</i><small>Find black frames, freezes and silence in an export. Runs locally.</small></button>
+<button class="card" id="cloud">AI review <i>→</i><small>Check framing, captions and pacing with your FreeLLMAPI account.</small></button></div>
+<h2>Recent reports</h2><div id="list"></div></article></section>
+<section id="ai" hidden><article><h1>AI review</h1><p>Paste your FreeLLMAPI key to see available models. The key clears when you leave this screen.</p><div class="account">
+<label>Gateway URL<input id="gateway" value="http://127.0.0.1:31415/v1"></label>
+<label>Unified key<input type="password" autocomplete="off" id="key" placeholder="Paste your key"></label></div>
+<button id="test" disabled>Refresh models</button><small id="connected">Waiting for a unified key</small>
+<label>Vision model<select size="5" id="model" disabled><option disabled>Connect to load models</option></select></label><div class="grid">
+<label>Review depth<select id="amount"><option>Deep</option><option value="9">Quick · 9 frames</option><option value="27">27 frames</option><option value="45">45 frames</option></select></label>
+<label id="styleLabel">Editing style<select id="style"><option>Montage</option><option>Cinematic</option><option>Goofy</option><option>Anime</option><option>Gaming</option><option>Dialogue</option></select></label>
+</div><div id="deep"><details><summary>Optional checks</summary><label><input type="checkbox" id="speech"> Check speech timing locally</label><label><input type="checkbox" id="attach"> Choose a matching timeline snapshot after the video</label></details></div>
+<p>Google Gemini only. You’ll confirm before sending frames. No raw audio is sent.</p>
+<button class="primary" disabled id="go">Choose video and review →</button></article></section>
+<iframe title="Review" id="viewer" hidden sandbox="allow-scripts allow-downloads allow-same-origin" allow="clipboard-write"></iframe></main>
+<script>
+let timer=0,revision=0,lookup=-1,choices=[],queued=false
+function updatePicker(){
+ $('go').disabled=!!working||!choices.includes($('model').value)
+ $('model').disabled=!!working||!choices.length
+ $('test').disabled=!!working||!$('key').value.trim()||!$('gateway').value.trim()
+}
+function resetPicker(){
+ clearTimeout(timer);revision++;choices=[];queued=false
+ $('model').replaceChildren(new Option('Connect to load models',''))
+ $('connected').textContent='Waiting for a unified key'
+ updatePicker()
+}
+function discover(){
+ clearTimeout(timer)
+ if($('ai').hidden||!$('key').value.trim()||!$('gateway').value.trim())return
+ if(working){queued=true;return}
+ queued=false;lookup=revision
+ $('connected').textContent='Checking Google availability…'
+ choices=[];$('model').replaceChildren(new Option('Looking up models…',''))
+ run('models',{gateway:$('gateway').value.trim(),key:$('key').value.trim()})
+}
+function displayModels(models){
+ choices=models
+ let list=$('model')
+ list.replaceChildren(...models.map(id=>new Option(id.replace('gemini-','Gemini ').replace('-flash-lite',' Flash-Lite').replace('-flash',' Flash'),id)))
+ if(models.length)list.selectedIndex=0
+ else list.add(new Option('No supported models are ready',''))
+ $('connected').textContent=models.length?models.length+' of 5 available · Google Gemini':'No matches · Check Google in FreeLLMAPI'
+ updatePicker()
+}
+const $=id=>document.getElementById(id),host=window.chrome.webview
+let working='',last='',reports=[],active=''
+function say(msg,bad=false){$('note').textContent=msg;$('note').className=bad?'bad':''}
+function page(id,btn){
+ for(let el of ['home','ai','viewer'])$(el).hidden=el!==id
+ if(id!=='ai'){$('key').value='';resetPicker()}
+ if(id!=='viewer')$('viewer').removeAttribute('src')
+ $('back').hidden=id==='home'
+ document.querySelectorAll('aside button').forEach(b=>b.classList.toggle('on',b.id===btn))
+}
+function show(url,msg,btn){page('viewer',btn);$('viewer').src=url;say(msg)}
+function lock(action){
+ working=action
+ for(let b of document.querySelectorAll('button,input,select'))b.disabled=!!action&&b.id!=='stop'&&!(action==='detect'&&['cloud','demo','edl','aiBtn','back','homeBtn','folder','gateway','key','model','amount','style','speech','attach'].includes(b.id))
+ $('stop').hidden=!['scan','ai'].includes(action)
+ updatePicker()
+ if(!action&&queued)setTimeout(discover,0)
+}
+function run(action,fields={}){
+ if(working){say('Wait for the current check, then try again.');return}
+ lock(action)
+ say(({history:'Loading reports…',detect:'Checking Resolve…',timeline:'Reading the active timeline…',scan:'Scanning your video locally…',models:'Testing connection…',ai:'Preparing your review…'})[action])
+ host.postMessage({action,...fields})
+}
+function historyList(items){
+ reports=items;$('list').replaceChildren()
+ if(!items.length)$('list').textContent='Your first report will appear here.'
+ for(let r of items){
+ let row=document.createElement('button');row.className='row'
+ for(let [tag,value] of [['b',({scan:'Video',timeline:'Timeline',ai:'AI review'})[r.kind]],['span',r.title],['small',r.date]]){
+ const el=document.createElement(tag);el.textContent=value;row.append(el)}
+ row.onclick=()=>show(r.url,'Saved report · '+r.date,'homeBtn');$('list').append(row)}
+}
+host.addEventListener('message',({data:d})=>{
+ if(d.progress){say(d.progress);return}
+ let action=working;lock('')
+ if(d.history)historyList(d.history)
+ if(action==='history'){run('detect');return}
+ if(action==='detect'||action==='timeline'){
+ active=d.active||d.title||''
+ $('name').textContent=active||'No timeline detected'
+ if(action==='detect'&&$('home').hidden)return
+ }
+ if(action==='models' && (lookup!==revision||$('ai').hidden))return
+ if(d.error){
+  if(action==='models'){resetPicker();$('connected').textContent='Connection failed · Check the key or URL'}
+  if(action==='ai'&&d.error.includes('no longer ready'))resetPicker()
+  say(d.error,true);return
+ }
+ if(d.cancel){say('Cancelled.');return}
+ if(d.models){displayModels(d.models);say(d.models.length?'Select a model or use the first available option.':'No supported vision models are ready.',!d.models.length);return}
+ if(d.url){show(d.url+(d.video?'#play='+encodeURIComponent(d.video):''),'Saved on this PC · '+d.title,({scan:'scanBtn',timeline:'live',ai:'aiBtn'})[action]);return}
+ say('Connected to Resolve · Read only')
+})
+$('back').onclick=$('homeBtn').onclick=()=>{page('home','homeBtn');say('Reports save on this PC.');if(!working)run('detect')}
+$('review').onclick=$('live').onclick=()=>run('timeline')
+$('refresh').onclick=()=>run('detect')
+$('scanBtn').onclick=$('video').onclick=()=>run('scan')
+$('demo').onclick=()=>show('index.html','Try the example or open a saved JSON snapshot.','demo')
+$('edl').onclick=()=>show('edl.html','Open a list of cuts or explore the example.','edl')
+$('folder').onclick=()=>host.postMessage({action:'folder'})
+$('stop').onclick=()=>host.postMessage({action:'stop'})
+$('cloud').onclick=$('aiBtn').onclick=()=>{page('ai','aiBtn');say('Cloud review · Requires your permission')}
+$('amount').onchange=()=>$('styleLabel').hidden=$('deep').hidden=$('amount').value!=='Deep'
+$('model').onchange=updatePicker
+$('key').oninput=()=>{
+ resetPicker()
+ if($('key').value.trim()){
+  $('connected').textContent='Waiting for you to finish entering the key…'
+  timer=setTimeout(discover,850)
+ }
+}
+$('gateway').oninput=()=>{$('key').value='';resetPicker()}
+function ai(action){
+ let req={}
+ for(let id of ['gateway','key','model','amount','style'])req[id]=$(id).value.trim()
+ if(!req.key||!req.gateway||!choices.includes(req.model)){say('Enter a gateway URL, key and model first.',true);return}
+ run(action,{...req,speech:$('speech').checked,attach:$('attach').checked})
+}
+$('go').onclick=()=>ai('ai');$('test').onclick=discover;run('history')
+</script></html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CutLedger · Timeline review</title>
+<link rel="stylesheet" href="review.css"></head>
+<body>
+<header><b><i>///</i> CutLedger</b><small>0.7.1</small><a href="edl.html">EDL inspector ↗</a>
+<button id="demo">Load demo</button><button id="open" class="primary">Open snapshot</button>
+<input type="file" accept=".json,.edl" id="file" hidden></header>
+<main>
+<div id="error" role="alert"></div>
+<section><div><small id="mode"></small><h1 id="title"></h1></div>
+<div id="meta"></div></section>
+<details><summary>How to review your own timeline</summary>
+<p>In CutLedger, select Review timeline. To revisit an earlier edit, use Open snapshot and select the JSON file in Reports folder. For a CMX 3600 file, use the EDL inspector above.</p>
+<p>This checks item positions and file metadata. Disabled clips, effects, actual black frames and silent audio need a playback check. Review ticks reset on reload. Export your checklist before switching timelines.</p></details>
+<div id="map"></div>
+<section id="legend"><small><i>●</i> Video　<span>●</span> Audio　<em>●</em> Missing file</small><small id="hint">Select a clip to inspect its timing</small></section>
+<nav><button id="issues">Review</button><button id="cuts">Clips</button><button id="notes">Markers</button><button id="export">Export CSV ↓</button></nav>
+<section id="filters"><input type="search" id="search" aria-label="Search" placeholder="Search clips">
+<select id="filter" aria-label="Filter"></select>
+<label id="threshold">Shorter than <input type="number" id="limit" min="1" max="999" value="12"> frames</label>
+<label id="pending"><input id="todo" type="checkbox"> Unreviewed only</label><small id="count" role="status"></small></section>
+<div class="scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+<p id="empty"></p>
+<footer>Offline snapshot · Click a timeline timecode to copy it · Source frames and timeline out points are exclusive at the end of each range.</footer>
+</main>
+<script src="review.js"></script><script src="app.js"></script></body></html>
