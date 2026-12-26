@@ -1,30 +1,53 @@
 # CutLedger
 
-Review DaVinci Resolve edits locally, with an optional FreeLLMAPI vision pass. Find uncovered frames across stacked tracks, compare source ranges, export review notes and scan a finished render. The Resolve integration reads timeline information without changing the edit.
+Catch accidental gaps, flash frames, frozen video and silence before you share an edit. Review a DaVinci Resolve timeline in read-only mode or scan a finished video from any editor.
 
-![CutLedger showing the fictional After hours edit with six review flags](review.png)
+[![Download for Windows x64](docs/download.svg)](https://github.com/AayuKu/cutledger/releases/download/v0.7.2/CutLedger-Setup-0.7.2-x64.exe)
 
-## Try the demo in a minute
+**Windows x64 · v0.7.2 · 76 MB installer**　[Installation guide](docs/INSTALL.md) · [Release notes and checksum](https://github.com/AayuKu/cutledger/releases/tag/v0.7.2)
 
-1. Select **Code → Download ZIP** on GitHub and extract the folder.
-2. Open **index.html** in a browser. The demo works offline without Resolve, Python or an API key.
-3. Choose **Picture gap** to find a missing frame. Click the timecode to copy it.
+Setup downloads about 277 MB of additional tools. The installer is unsigned. Local checks work without an AI account.
 
-For your own footage, see the [desktop launcher](#desktop-launcher) and [render checks](#check-a-finished-render). This first public version ships as source. The Windows installer is still in private testing.
+![CutLedger home screen with an example active timeline](docs/home.png)
 
-## Windows x64 preview
+## Get started
 
-[Windows build instructions](windows/README.md) are available for developers. The following describes the packaged preview.
+1. **Download** the installer above and double-click it.
+2. Click **Install** and stay online until CutLedger opens.
+3. Click **Demo & snapshot** to practise, or **Scan video** to check your own MP4.
 
-Run CutLedger Setup once. It installs for your account and adds desktop and Start menu shortcuts. Open a timeline in Resolve, launch CutLedger and click **Review active timeline**. The app checks the current timeline again at review time. Use **Refresh** after switching edits. **Scan video** takes one exported file. The built-in viewer uses the Microsoft Edge WebView2 Runtime. Reports appear inside the app. **Home** lists the latest 50 reports. **Reports folder** opens %LOCALAPPDATA%\CutLedger\Reports, which also holds timeline JSON snapshots. Reports may include clip names and notes. They remain on disk after uninstall. The AI tab requires explicit confirmation before sending frames. The default gateway URL is editable. The separate Python source launcher below still uses a browser.
+| What you want to check | Where to click |
+|---|---|
+| Black frames, freezes or silence in an export | **Scan video** |
+| Gaps, missing media or repeated frames in Resolve | **Review timeline** |
+| A list of cuts exported from an editor | **EDL inspector** |
+| Framing, pacing or captions with optional Gemini review | **AI review** |
 
-The installer includes Python, Tcl/Tk, FFmpeg, FFprobe, the Resolve MCP server and the local analysis libraries. Optional speech timing uses the packaged faster-whisper Tiny CPU model. No separate pip install or model download is needed. Live capture requires Resolve with working scripting access or a compatible bridge. Cloud review requires your own running FreeLLMAPI gateway URL and key. The instructions below for installing dependencies apply to source users.
+Reports save automatically in **Home → Recent reports**. Use **Reports folder** to find the files. The latest 50 appear in the app. Uninstalling keeps saved reports.
+
+![A timeline checklist with a one-frame gap and other demo findings](docs/demo.png)
+
+<details><summary>See the video scanner and EDL inspector</summary>
+
+![Local video scan with synthetic color bars](docs/scan.png)
+
+![EDL inspector showing the demo cut list](docs/edl.png)
+
+</details>
+
+Screenshots use a sample timeline and synthetic media. For live timeline review, open a project and select the timeline in Resolve first. The connector needs Resolve scripting access or a compatible bridge. The Windows viewer requires Microsoft WebView2. See [setup help](docs/INSTALL.md) if you run into trouble.
+
+**Privacy** — Local checks stay on your computer. Cloud review requires your own gateway and confirmation before samples are sent. Keep snapshots and reports private.
+
+[Windows build instructions](windows/README.md) · [Dependency licenses](windows/THIRD-PARTY.md) · [MIT license for CutLedger](LICENSE)
 
 ## Automatic model picker
 
 The desktop AI screen looks up the authenticated ready catalog after you pause typing. Only five exact Google model IDs are eligible. The two Flash-Lite options are first, followed by Gemini 3.5, 3.7 and 3.8 Flash. FreeLLMAPI unified catalogs also need a connected Google provider. When the gateway omits vision flags, the shortlist uses known image-input models from [Models.dev](https://models.dev/). A catalog match cannot guarantee quota or image support on a particular route. CutLedger tests the chosen Google route with a synthetic image before sending video samples. Refresh models to check availability again.
 
-## Start in a browser
+## Try the browser demo without installing
+
+Download the [source ZIP](https://github.com/AayuKu/cutledger/archive/refs/tags/v0.7.2.zip) and extract it.
 
 Open **index.html** in the extracted folder. No build or server is needed. The demo includes six review flags across four tracks. Try selecting **Picture gap** in the filter. The missing frame falls at **01:00:03:18**. Click the timecode to copy it, tick the row and use **Unreviewed only** to hide it.
 
@@ -33,7 +56,7 @@ Open **index.html** in the extracted folder. No build or server is needed. The d
 - **Markers** converts timeline-relative offsets to timeline timecodes and includes notes in the CSV.
 - **EDL inspector** works without MCP. See the [EDL guide](EDL.md) for the CMX 3600 workflow and its limits.
 
-## Desktop launcher
+## Desktop launcher from source
 
 With Python 3.10+ and Tk installed, run `python desktop.py`. Choose a private report folder outside the repository. Keep the project folder together. The HTML reports open in your browser.
 

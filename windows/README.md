@@ -1,21 +1,34 @@
-# Private Windows x64 build
+# Windows x64 public build
 
-Use an empty build directory and a trusted CPython 3.12 x64 installation with packaging, Pillow, scikit-learn (for the Microsoft runtime DLL), numpy, opencv-python and faster-whisper installed. Supply a reviewed davinci-resolve-mcp 5.14.65 checkout with its own clean Python 3.12 venv and a Gyan FFmpeg 9.1 full build directory. The package includes files from both environments. Inspect components.txt and licenses before distribution.
+For end users see the [installation guide](../docs/INSTALL.md). The public release uses release.iss and public_build.py. The older stage.py and setup.iss are private development tools. Their offline payload must stay local.
 
-Extract the Microsoft.Web.WebView2 1.0.2903.40 NuGet package into webview/ in the build folder. The target requires the Windows WebView2 Runtime. Place config.json, vocabulary.txt, tokenizer.json, model.bin and README.md from Systran/faster-whisper-tiny revision d90ca5fe260221311c53c58e660288d3deb8d356 under an empty build folder in tiny/. The staging script checks the weight digest. Set the four environment variables below to absolute paths. Run PowerShell from the project root.
+## Prepare
 
-    $build = $env:CUTLEDGER_BUILD
-    python -B windows/stage.py $build $env:RESOLVE_MCP_ROOT $env:FFMPEG_ROOT
+Use a new build folder, Python 3.12, Windows curl, .NET Framework 4.8 and Inno Setup 7.1.1. Use trusted inputs and check provenance before a release. Set CUTLEDGER_BUILD to the absolute build folder, RESOLVE_MCP_ROOT to a clean [Resolve MCP](https://github.com/samuelgursky/davinci-resolve-mcp/tree/f06df4336f0d7fca5d2af425509a7342a01e703d) checkout at that commit and ISCC to your compiler executable.
+
+- Extract [WebView2 SDK 1.0.2903.40](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.2903.40) under webview/ inside the build folder.
+- Put README.md, config.json, model.bin, vocabulary.txt and tokenizer.json from [faster-whisper-tiny](https://huggingface.co/Systran/faster-whisper-tiny/tree/d90ca5fe260221311c53c58e660288d3deb8d356) under tiny/ there.
+
+## Compile
+
+Run from the repository in PowerShell. The output goes one level above the repository.
+
+    $b = $env:CUTLEDGER_BUILD
+    $d = "$b\public"
+    $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+    python -B windows/public_build.py $b $env:RESOLVE_MCP_ROOT
     if ($LASTEXITCODE) { throw 'Staging failed' }
-    & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /target:winexe /platform:x64 "/win32icon:$build\payload\cutledger.ico" "/out:$build\payload\CutLedger.exe" "/r:$build\payload\Microsoft.Web.WebView2.Core.dll" "/r:$build\payload\Microsoft.Web.WebView2.WinForms.dll" /r:System.Web.Extensions.dll windows\Launcher.cs
+    & $csc /target:winexe /platform:x64 "/win32icon:$d\cutledger.ico" "/out:$d\CutLedger.exe" "/r:$d\Microsoft.Web.WebView2.Core.dll" "/r:$d\Microsoft.Web.WebView2.WinForms.dll" /r:System.Web.Extensions.dll windows\Launcher.cs
     if ($LASTEXITCODE) { throw 'Launcher build failed' }
-    & $env:ISCC "/DBuildDir=$build" windows\setup.iss
+    & $csc /target:winexe /platform:x64 "/out:$b\Unpack.exe" /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll windows\Unpack.cs
+    if ($LASTEXITCODE) { throw 'Extractor build failed' }
+    & $env:ISCC "/DBuildDir=$b" windows\release.iss
 
-Use Inno Setup 7.1.1. The unsigned installer goes one level above the project. Keep the staging folder private. Verify installed behavior on clean Windows before public release. Collect required license notices, corresponding sources and redistribution permissions for all included components before sharing binaries. The project MIT license applies to CutLedger code only.
+The [third-party inventory](THIRD-PARTY.md) explains which files ship inside the installer. Only publish the compiled release installer and its checksum. Do not upload the installed folder, the private payload or reports.
 
-## Installed test
+## Test
 
-Run from the project root in a fresh PowerShell window. This generates a temporary two-second test clip, verifies freeze, black and silence detection, exercises local speech timing, checks MCP tool discovery and creates a hidden review window. No timeline is read.
+Use a fresh directory with /CLTEST=1 /VERYSILENT /NORESTART /SUPPRESSMSGBOXES /DIR="absolute path" to suppress shortcut creation and uninstall registration. Run the following from the repository in a new PowerShell window, using the actual install path. The smoke test creates synthetic media and checks detection, audio analysis, speech timing and MCP tool discovery without reading a timeline.
 
     $env:Path = "$env:SystemRoot\System32;$env:SystemRoot"
     $env:HF_HUB_OFFLINE = "1"

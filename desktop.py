@@ -7,11 +7,8 @@ import os
 import subprocess
 import sys
 import threading
-import tkinter as tk
-from tkinter import filedialog, messagebox
 import webbrowser
 from render_check import scan, report
-from vision_ui import open_review
 
 ROOT = Path(__file__).resolve().parent
 
@@ -35,11 +32,14 @@ def save(path, text):
 
 
 def launch():
+    import tkinter as tk
+    from tkinter import filedialog, messagebox
+    from vision_ui import open_review
     window = tk.Tk()
     bundled = Path(sys.prefix).parent if (Path(sys.prefix)/'python312._pth').exists() else None
     if bundled:
         window.iconbitmap(str(bundled/'cutledger.ico'))
-    window.title('CutLedger • 0.7.1')
+    window.title('CutLedger • 0.7.2')
     window.configure(bg='#101318', padx=26, pady=24)
     window.resizable(False, False)
     status = tk.StringVar(value='Local analysis  •  Cloud review is optional')

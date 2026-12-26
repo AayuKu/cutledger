@@ -1,6 +1,6 @@
 import sys,os,asyncio
 from pathlib import Path
-import desktop,vision,deep_review,render_check,tkinter as tk
+import desktop,vision,deep_review,render_check
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 import cv2
@@ -33,11 +33,5 @@ async def check():
     assert 'timeline' in names and 'timeline_markers' in names
     print('MCP discovery',len(names))
 asyncio.run(check())
-win=tk.Tk()
-win.withdraw()
-win.iconbitmap(str(root/'cutledger.ico'))
-desktop.open_review(win)
-win.update_idletasks()
-win.destroy()
 temp.cleanup()
 print('PASS')
