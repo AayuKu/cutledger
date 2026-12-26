@@ -76,7 +76,7 @@ class Launcher : Form {
         if(action=="stop"){Stop();return;}
         if(busy){Send(new {error="Wait for the current check to finish."});return;}
         if((action=="detect"||action=="timeline") && Process.GetProcessesByName("Resolve").Length==0){
-            Send(new {error="Open a timeline in DaVinci Resolve, then click Refresh."});return;
+            Send(new {error="Open a timeline in Resolve and choose Workspace > Scripts > CutLedger."});return;
         }
         busy=true;
         try {

@@ -1,10 +1,19 @@
 [Setup]
+#ifdef Preview
+AppId=CutLedger.LocalPreview
+UninstallDisplayName=CutLedger local preview
+#else
 AppId=CutLedger.Desktop
+#endif
 AppName=CutLedger
-AppVersion=0.7.2
+AppVersion=0.7.3
 AppPublisher=AayuKu
 AppPublisherURL=https://github.com/AayuKu/cutledger
+#ifdef Preview
+DefaultDirName={localappdata}\Programs\CutLedgerPreview
+#else
 DefaultDirName={localappdata}\Programs\CutLedger
+#endif
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 DisableWelcomePage=yes
@@ -14,7 +23,11 @@ DisableFinishedPage=yes
 SetupIconFile={#BuildDir}\public\cutledger.ico
 UninstallDisplayIcon={app}\CutLedger.exe
 OutputDir=..\..
-OutputBaseFilename=CutLedger-Setup-0.7.2-x64
+#ifdef Preview
+OutputBaseFilename=CutLedger-Preview-0.7.3-x64
+#else
+OutputBaseFilename=CutLedger-Setup-0.7.3-x64
+#endif
 Compression=lzma2/fast
 SolidCompression=yes
 ExtraDiskSpaceRequired=1350000000
@@ -23,17 +36,24 @@ UsePreviousAppDir=no
 
 [Messages]
 ReadyLabel1=Install CutLedger for your Windows account
-ReadyLabel2a=Stay online while Setup downloads and verifies the video and speech tools. Click Install to continue.
+ReadyLabel2a=Setup adds Workspace > Scripts > CutLedger to Resolve. Restart Resolve after installation. Stay online while Setup verifies the video and speech tools.
 
 [Files]
 Source: "{#BuildDir}\Unpack.exe"; Flags: dontcopy
 Source: "{tmp}\ready\*"; DestDir: "{app}"; Flags: external recursesubdirs ignoreversion
 Source: "{#BuildDir}\public\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 
+Source: "CutLedger.py"; DestDir: "{userappdata}\Blackmagic Design\DaVinci Resolve\Support\Fusion\Scripts\Utility"; Flags: ignoreversion; Check: not TestMode
+
+[Registry]
+Root: HKCU; Subkey: "Software\CutLedger\Resolve"; ValueType: string; ValueName: "InstallDir"; ValueData: "{app}"; Flags: uninsdeletevalue uninsdeletekeyifempty; Check: not TestMode
+
+#ifndef Preview
 [Icons]
 Name: "{autoprograms}\CutLedger"; Filename: "{app}\CutLedger.exe"; Check: not TestMode
 Name: "{autodesktop}\CutLedger"; Filename: "{app}\CutLedger.exe"; Check: not TestMode
 
+#endif
 [Run]
 Filename: "{app}\CutLedger.exe"; Flags: nowait skipifsilent
 

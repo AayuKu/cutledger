@@ -28,6 +28,10 @@ The [third-party inventory](THIRD-PARTY.md) explains which files ship inside the
 
 ## Test
 
+To test the Scripts menu alongside an older version without that menu, pass `/DPreview` to ISCC. This creates a separate local preview with its own uninstall entry and no desktop shortcuts. Only one build should own the Resolve menu entry at a time. Uninstall the preview before installing a release with the same menu. The default build uses the normal CutLedger application ID. Both install the script for the current user. The /CLTEST=1 mode skips script and registry registration.
+
+Run `python -B windows/test_menu.py "path to installed app"` to exercise the packaged connector against an in-memory sample. It checks blocked write calls, timeline detection, report generation and session cleanup. For a live test, restart Resolve and launch CutLedger from Workspace → Scripts with a timeline open.
+
 Use a fresh directory with /CLTEST=1 /VERYSILENT /NORESTART /SUPPRESSMSGBOXES /DIR="absolute path" to suppress shortcut creation and uninstall registration. Run the following from the repository in a new PowerShell window, using the actual install path. The smoke test creates synthetic media and checks detection, audio analysis, speech timing and MCP tool discovery without reading a timeline.
 
     $env:Path = "$env:SystemRoot\System32;$env:SystemRoot"

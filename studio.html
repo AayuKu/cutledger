@@ -28,10 +28,10 @@ iframe{flex:1;width:100%;border:none}label{display:block;color:#cad5e3;margin:12
 <aside><strong><i>///</i> CutLedger</strong><button id="homeBtn" class="on">Home</button>
 <small>CHECK AN EDIT</small><button id="live">Review timeline</button><button id="scanBtn">Scan video</button><button id="aiBtn">AI review</button>
 <small>TOOLS</small><button id="demo">Demo & snapshot</button><button id="edl">EDL inspector</button>
-<span></span><button id="folder">Reports folder ↗</button><small>CutLedger　0.7.2</small></aside>
+<span></span><button id="folder">Reports folder ↗</button><small>CutLedger　0.7.3</small></aside>
 <main><header><div id="note" role="status">Starting CutLedger…</div><button id="stop" hidden>Stop</button><button id="back" hidden>Back home</button></header>
 <section id="home"><article><h1>Review your edit</h1><p>Reports save automatically on this PC. Your timeline stays unchanged.</p>
-<div class="hero"><b>DAVINCI RESOLVE</b><h2 id="name">Looking for a timeline…</h2><p>Check for gaps, short cuts and missing media.</p>
+<div class="hero"><b>DAVINCI RESOLVE</b><h2 id="name">Looking for a timeline…</h2><p>In Resolve, open Workspace → Scripts → CutLedger for live review.</p>
 <button class="primary" id="review">Review active timeline →</button> <button id="refresh">Refresh</button></div>
 <div class="grid"><button class="card" id="video">Scan a video <i>→</i><small>Find black frames, freezes and silence in an export. Runs locally.</small></button>
 <button class="card" id="cloud">AI review <i>→</i><small>Check framing, captions and pacing with your FreeLLMAPI account.</small></button></div>
@@ -118,6 +118,7 @@ host.addEventListener('message',({data:d})=>{
  if(action==='history'){run('detect');return}
  if(action==='detect'||action==='timeline'){
  active=d.active||d.title||''
+ $('name').nextElementSibling.textContent=active?'Check for gaps, short cuts and missing media.':'In Resolve, open Workspace → Scripts → CutLedger for live review.'
  $('name').textContent=active||'No timeline detected'
  if(action==='detect'&&$('home').hidden)return
  }

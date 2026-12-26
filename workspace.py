@@ -50,7 +50,7 @@ def execute(req, folder=REPORTS):
             if not title:
                 raise ValueError()
         except Exception:
-            raise ReviewError('Open a timeline in Resolve. Check scripting access or start the Resolve bridge, then click Refresh.') from None
+            raise ReviewError('Open a timeline, then choose Workspace → Scripts → CutLedger in Resolve. Restart Resolve if the script is missing.') from None
         if action=='detect':
             return dict(active=title)
     elif action in ('scan','ai'):

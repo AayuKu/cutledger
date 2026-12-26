@@ -2,9 +2,9 @@
 
 Catch accidental gaps, flash frames, frozen video and silence before you share an edit. Review a DaVinci Resolve timeline in read-only mode or scan a finished video from any editor.
 
-[![Download for Windows x64](docs/download.svg)](https://github.com/AayuKu/cutledger/releases/download/v0.7.2/CutLedger-Setup-0.7.2-x64.exe)
+[![Download for Windows x64](docs/download.svg)](https://github.com/AayuKu/cutledger/releases/download/v0.7.3/CutLedger-Setup-0.7.3-x64.exe)
 
-**Windows x64 · v0.7.2 · 76 MB installer**　[Installation guide](docs/INSTALL.md) · [Release notes and checksum](https://github.com/AayuKu/cutledger/releases/tag/v0.7.2)
+**Windows x64 · v0.7.3 · 76 MB installer**　[Installation guide](docs/INSTALL.md) · [Release notes and checksum](https://github.com/AayuKu/cutledger/releases/tag/v0.7.3)
 
 Setup downloads about 277 MB of additional tools. The installer is unsigned. Local checks work without an AI account.
 
@@ -14,7 +14,10 @@ Setup downloads about 277 MB of additional tools. The installer is unsigned. Loc
 
 1. **Download** the installer above and double-click it.
 2. Click **Install** and stay online until CutLedger opens.
-3. Click **Demo & snapshot** to practise, or **Scan video** to check your own MP4.
+3. Restart Resolve if it was already open. Open your timeline and choose **Workspace → Scripts → CutLedger** in Resolve.
+4. CutLedger starts its own read-only bridge. Check the detected name and click **Review active timeline**.
+
+For an exported video, open CutLedger from the desktop and click **Scan video**. Try **Demo & snapshot** to practise without Resolve.
 
 | What you want to check | Where to click |
 |---|---|
@@ -35,7 +38,7 @@ Reports save automatically in **Home → Recent reports**. Use **Reports folder*
 
 </details>
 
-Screenshots use a sample timeline and synthetic media. For live timeline review, open a project and select the timeline in Resolve first. The connector needs Resolve scripting access or a compatible bridge. The Windows viewer requires Microsoft WebView2. See [setup help](docs/INSTALL.md) if you run into trouble.
+Screenshots use a sample timeline and synthetic media. For live timeline review, open a project and select the timeline in Resolve first. The Scripts shortcut requires Python scripting support in Resolve. No separate MCP setup is needed. The Windows viewer requires Microsoft WebView2. See [setup help](docs/INSTALL.md) if you run into trouble.
 
 **Privacy** — Local checks stay on your computer. Cloud review requires your own gateway and confirmation before samples are sent. Keep snapshots and reports private.
 
@@ -47,7 +50,7 @@ The desktop AI screen looks up the authenticated ready catalog after you pause t
 
 ## Try the browser demo without installing
 
-Download the [source ZIP](https://github.com/AayuKu/cutledger/archive/refs/tags/v0.7.2.zip) and extract it.
+Download the [source ZIP](https://github.com/AayuKu/cutledger/archive/refs/tags/v0.7.3.zip) and extract it.
 
 Open **index.html** in the extracted folder. No build or server is needed. The demo includes six review flags across four tracks. Try selecting **Picture gap** in the filter. The missing frame falls at **01:00:03:18**. Click the timecode to copy it, tick the row and use **Unreviewed only** to hide it.
 
